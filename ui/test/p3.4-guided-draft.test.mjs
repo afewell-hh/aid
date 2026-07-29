@@ -86,7 +86,47 @@ test("+ New plan -> #choice-draft opens the draft picker", async () => {
   assert.doesNotMatch(html, /use-template-xoc-64-mesh/, "the draft picker shows drafts only, not references");
 });
 
-// --- 3. collision-safe + fail-closed draft clone (reuses the #87 chain) ------
+// --- 3. the #draft-name input is NOT dead: it drives the created plan name ----
+// (#86 found a dead Name field on the old New-plan form; this guards against a
+// decorative #draft-name that never reaches the created plan.)
+
+test("guided-draft applies the user-entered #draft-name to the created plan's meta.name", async () => {
+  reset();
+  const enteredName = "My Draft Cluster";
+  let postedBody = null;
+  setResponder((url, opts) => {
+    const m = opts.method || "GET";
+    if (url === "/api/plans" && m === "GET") return JSON.stringify({ plans: [] });
+    if (url === "/api/templates") return TEMPLATES;
+    if (url === "/api/templates/" + DRAFT_ID) return DRAFT_TEMPLATE;
+    if (url === "/api/plans" && m === "POST") {
+      postedBody = opts.body;
+      return JSON.stringify({ id: DRAFT_CASE_ID, name: enteredName });
+    }
+    return JSON.stringify({ id: DRAFT_CASE_ID, name: enteredName, status: "", yaml: `meta:\n  case_id: ${DRAFT_CASE_ID}\n  name: ${enteredName}\n` });
+  });
+  app.main_entry();
+  await flush();
+  dom["new-plan-btn"].click();
+  await flush();
+  el("choice-draft").click();
+  await flush();
+  el("draft-name").value = enteredName; // user types a name in the picker
+  el("use-template-" + DRAFT_ID).click();
+  await flush();
+  await flush();
+  await flush();
+  assert.ok(postedBody, "expected a POST /api/plans for the guided draft");
+  // The user's name must reach the created plan (meta.name), not the starter's
+  // default label and not a "(copy)"-suffixed template name.
+  assert.match(
+    postedBody,
+    new RegExp("name:\\s*" + enteredName + "\\b"),
+    "the entered #draft-name must be applied to the created plan's meta.name (not a dead field)",
+  );
+});
+
+// --- 4. collision-safe + fail-closed draft clone (reuses the #87 chain) ------
 
 test("guided-draft clone is collision-safe: occupied seed + first clone -> posts <id>-copy-2", async () => {
   reset();

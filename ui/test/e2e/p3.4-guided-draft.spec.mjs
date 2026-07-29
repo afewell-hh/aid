@@ -23,14 +23,18 @@ async function waitForApp(page) {
 
 // createGuidedDraft drives + New plan → #choice-draft → draft picker → mesh clone,
 // and returns the created plan's id (read from the detail's hidden canonical YAML).
+// The user-entered name must reach the created plan (guards the #86 dead-name
+// regression): the detail heading shows it.
 async function createGuidedDraft(page, name) {
   await page.locator("#new-plan-btn").click();
   await page.locator("#choice-draft").click();
   await expect(page.locator("#use-template-draft-mesh")).toBeVisible();
   await page.locator("#draft-name").fill(name);
   await page.locator("#use-template-draft-mesh").click();
-  // Lands on the created draft's detail with the structured editor.
+  // Lands on the created draft's detail with the structured editor, titled with
+  // the name the user typed (the #draft-name input is not dead).
   await expect(page.locator("#structure-editor")).toBeVisible();
+  await expect(page.getByRole("heading", { name })).toBeVisible();
   const yaml = await page.locator("#stored-plan-yaml").inputValue();
   return yaml.match(/case_id:\s*(\S+)/)[1];
 }
@@ -52,10 +56,13 @@ test.describe("AID GUI #90 — guided draft-from-scratch", () => {
     await expect(page.locator("#use-template-draft-mesh")).toBeVisible();
     await expect(page.locator("#draft-name")).toBeVisible();
 
+    const draftName = "E2E Draft " + Date.now();
     const id = await (async () => {
-      await page.locator("#draft-name").fill("E2E Draft " + Date.now());
+      await page.locator("#draft-name").fill(draftName);
       await page.locator("#use-template-draft-mesh").click();
       await expect(page.locator("#structure-editor")).toBeVisible();
+      // The user-entered name reaches the created plan (guards #86 dead-name).
+      await expect(page.getByRole("heading", { name: draftName })).toBeVisible();
       const yaml = await page.locator("#stored-plan-yaml").inputValue();
       return yaml.match(/case_id:\s*(\S+)/)[1];
     })();
