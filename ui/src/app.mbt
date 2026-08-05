@@ -74,8 +74,36 @@ fn open_new_plan_form() -> Unit {
     set_html("app", new_plan_choice_html(templates_json))
     on_click("new-cancel-btn", fn() { load_plans("app") })
     on_click("choice-reference", fn() { load_reference_gallery() })
+    on_click("choice-draft", fn() { open_draft_picker(templates_json) })
     on_click("choice-import", fn() { open_import_form(templates_json) })
   })
+}
+
+// open_draft_picker renders the guided-draft picker (#75 slice 3): the draft
+// starters (kind:"draft") + a plan-name field. Each "Use as starting point"
+// reuses the #87 collision-safe/fail-closed clone chain, applying the entered
+// #draft-name to the created plan's meta.name.
+fn open_draft_picker(templates_json : String) -> Unit {
+  set_html("app", draft_picker_html(templates_json))
+  on_click("new-cancel-btn", fn() { load_plans("app") })
+  wire_draft_cards(templates_json)
+}
+
+// wire_draft_cards attaches each draft starter's clone control to the guided-draft
+// clone (which applies the #draft-name field).
+fn wire_draft_cards(templates_json : String) -> Unit {
+  let root = try {
+    @json.parse(templates_json)
+  } catch {
+    _ => return
+  }
+  for t in arr_at(root, "templates") {
+    if str_at(t, "kind") != "draft" {
+      continue
+    }
+    let id = str_at(t, "id")
+    on_click("use-template-" + id, fn() { create_guided_draft(id) })
+  }
 }
 
 // open_import_form renders the expert import/paste form (the raw-YAML escape
@@ -1000,6 +1028,60 @@ fn use_template(template_id : String) -> Unit {
       } else {
         clone_yaml_identity(training, clone_suffix(pbody, base))
       }
+      api_post(plans_path(), cloned, fn(ok2, status2, body2) {
+        if (!ok2) || body_has_error(body2) {
+          set_html("reference-error", error_html(status2, body2))
+          return
+        }
+        let r2 = try {
+          @json.parse(body2)
+        } catch {
+          _ => return
+        }
+        let new_id = str_at(r2, "id")
+        if new_id == "" {
+          set_html("reference-error", error_html(0, body2))
+          return
+        }
+        attach_template_overlay(template_id, new_id)
+      })
+    })
+  })
+}
+
+// create_guided_draft: create a new plan from a guided-draft starter (#75 slice
+// 3). Same collision-safe/fail-closed clone chain as use_template, plus it applies
+// the user-entered #draft-name to the created plan's meta.name (so the name field
+// is not decorative — #86 dead-field guard). The id stays collision-safe; only the
+// name is user-set.
+fn create_guided_draft(template_id : String) -> Unit {
+  let draft_name = get_value("draft-name")
+  api_get(template_path(template_id), fn(ok, status, body) {
+    if (!ok) || body_has_error(body) {
+      set_html("reference-error", error_html(status, body))
+      return
+    }
+    let root = try {
+      @json.parse(body)
+    } catch {
+      _ => return
+    }
+    let training = str_at(root, "training")
+    // Fail CLOSED on a failed occupancy probe (never POST a colliding id).
+    api_get(plans_path(), fn(pok, ps, pbody) {
+      if (!pok) || body_has_error(pbody) {
+        set_html("reference-error", error_html(ps, pbody))
+        return
+      }
+      let base = read_case_id(training)
+      let id_safe = if base == "" {
+        training
+      } else {
+        clone_yaml_identity(training, clone_suffix(pbody, base))
+      }
+      // Apply the user's name to meta.name (overriding the clone's "(copy)"
+      // suffix); the id from clone_yaml_identity stays collision-safe.
+      let cloned = set_meta_name(id_safe, draft_name)
       api_post(plans_path(), cloned, fn(ok2, status2, body2) {
         if (!ok2) || body_has_error(body2) {
           set_html("reference-error", error_html(status2, body2))

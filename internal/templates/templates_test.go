@@ -104,7 +104,15 @@ func TestEmbeddedCopies_MatchOracleSource(t *testing.T) {
 			overlay:  "tests/oracle/xoc-256-2xopg128-clos-ro/optic-overlay.yaml",
 		},
 	}
+	// AID-authored (non-oracle) starters are validated on their own terms — by
+	// their ingest/project/calc/BOM guards (internal/design, internal/templates
+	// draft tests), NOT by byte-identity to an oracle. Only oracle-backed
+	// reference starters are byte-locked here (#75 slice 3, #90 AC10).
+	nonOracle := map[string]bool{"draft-mesh": true}
 	for _, d := range dirs() {
+		if nonOracle[d] {
+			continue
+		}
 		src, ok := sources[d]
 		if !ok {
 			t.Errorf("embedded template dir %q has no declared oracle source", d)

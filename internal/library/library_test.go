@@ -52,7 +52,15 @@ func TestBuiltinCatalog_CoversEveryReferencedItem(t *testing.T) {
 	if err != nil {
 		t.Fatalf("BuiltinCatalog: %v", err)
 	}
-	ids := templates.IDs()
+	// The built-in Library is the union over the shipped REFERENCE topologies
+	// only (#80); AID-authored draft starters (kind:"draft") are excluded, so
+	// coverage is asserted over references, not drafts.
+	var ids []string
+	for _, tpl := range templates.List() {
+		if tpl.Kind == "reference" {
+			ids = append(ids, tpl.ID)
+		}
+	}
 	if len(ids) < 2 {
 		t.Fatalf("expected >=2 shipped reference templates, got %d", len(ids))
 	}
