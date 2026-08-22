@@ -27,8 +27,13 @@ var dataFS embed.FS
 // every shipped starter currently carries one so a template-created plan yields
 // a FULL BOM (populated optic identity), not blank optic columns.
 type Template struct {
-	ID          string `json:"id"`
-	Name        string `json:"name"`
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// Kind discriminates a full built-in reference topology ("reference") from an
+	// AID-authored minimal guided-draft starter ("draft"), so the GUI routes each
+	// to the right surface: the reference gallery renders only "reference", the
+	// guided-draft picker only "draft" (#75 slice 3, #90). Mandatory on every item.
+	Kind        string `json:"kind"`
 	Topology    string `json:"topology"`
 	Description string `json:"description"`
 	// dir is the embedded subdirectory under data/.
@@ -43,6 +48,7 @@ var catalog = []Template{
 	{
 		ID:          "xoc-64-mesh",
 		Name:        "XOC-64 · 1× OPG-64 Mesh (Converged)",
+		Kind:        "reference",
 		Topology:    "mesh",
 		Description: "Single OPG-64 mesh-converged building block; shared SoC/storage/scale-out DS5000 mesh pair. Smallest reference fabric.",
 		dir:         "xoc-64-mesh-conv-ro",
@@ -50,6 +56,7 @@ var catalog = []Template{
 	{
 		ID:          "xoc-128-mesh",
 		Name:        "XOC-128 · 2× OPG-64 Mesh (Converged)",
+		Kind:        "reference",
 		Topology:    "mesh",
 		Description: "Two OPG-64 mesh blocks scaled out (scale-out-a/b, soc-storage-a/b). Mid-size mesh reference.",
 		dir:         "xoc-128-2xopg64-mesh-conv-ro",
@@ -57,9 +64,21 @@ var catalog = []Template{
 	{
 		ID:          "xoc-256-clos",
 		Name:        "XOC-256 · 2× OPG-128 Clos",
+		Kind:        "reference",
 		Topology:    "clos",
 		Description: "Two OPG-128 blocks in a frontend/backend Clos (fe-leaf/fe-spine/be-rail-leaf/be-spine); switch counts are DERIVED.",
 		dir:         "xoc-256-2xopg128-clos-ro",
+	},
+	{
+		// AID-authored minimal guided-draft starter (#75 slice 3) — NOT an XOC
+		// oracle copy, so it is excluded from TestEmbeddedCopies_MatchOracleSource
+		// and validated on its own terms (ingest/project/calc/BOM) instead.
+		ID:          "draft-mesh",
+		Name:        "Guided mesh draft",
+		Kind:        "draft",
+		Topology:    "mesh",
+		Description: "Start a new mesh topology from a minimal valid draft (one server-leaf + one server class), then compose it in the structured editor.",
+		dir:         "draft-mesh",
 	},
 }
 

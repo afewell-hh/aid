@@ -34,8 +34,8 @@ const SEED_ID = "training_xoc64_1xopg64_mesh_conv_ro";
 
 const TEMPLATES = JSON.stringify({
   templates: [
-    { id: "xoc-64-mesh", name: "XOC-64 Mesh", topology: "mesh", description: "Smallest mesh." },
-    { id: "xoc-256-clos", name: "XOC-256 Clos", topology: "clos", description: "Clos." },
+    { id: "xoc-64-mesh", name: "XOC-64 Mesh", topology: "mesh", description: "Smallest mesh.", kind: "reference" },
+    { id: "xoc-256-clos", name: "XOC-256 Clos", topology: "clos", description: "Clos.", kind: "reference" },
   ],
 });
 const TEMPLATE_64 = JSON.stringify({

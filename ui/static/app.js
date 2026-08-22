@@ -4364,6 +4364,116 @@ function _M0FP25aidui3src21clone__yaml__identity(yaml, suffix) {
   }
   return out;
 }
+function _M0FP25aidui3src12json__escape(s) {
+  let out = "";
+  const _bind = s.length;
+  let _tmp = 0;
+  while (true) {
+    const _string_index = _tmp;
+    if (_string_index < _bind) {
+      let _decoded_next_string_index;
+      let _decoded_char;
+      _L: {
+        const _bind$2 = s.charCodeAt(_string_index);
+        if (_bind$2 >= 55296 && _bind$2 <= 56319 && (_string_index + 1 | 0) < _bind) {
+          const _bind$3 = s.charCodeAt(_string_index + 1 | 0);
+          if (_bind$3 >= 56320 && _bind$3 <= 57343) {
+            const _tmp$2 = _string_index + 2 | 0;
+            const _p = (((Math.imul(_bind$2 - 55296 | 0, 1024) | 0) + _bind$3 | 0) - 56320 | 0) + 65536 | 0;
+            _decoded_next_string_index = _tmp$2;
+            _decoded_char = _p;
+            break _L;
+          } else {
+            const _tmp$2 = _string_index + 1 | 0;
+            const _p = _bind$2;
+            _decoded_next_string_index = _tmp$2;
+            _decoded_char = _p;
+            break _L;
+          }
+        } else {
+          const _tmp$2 = _string_index + 1 | 0;
+          const _p = _bind$2;
+          _decoded_next_string_index = _tmp$2;
+          _decoded_char = _p;
+          break _L;
+        }
+      }
+      const _tmp$2 = out;
+      let _tmp$3;
+      switch (_decoded_char) {
+        case 92: {
+          _tmp$3 = "\\\\";
+          break;
+        }
+        case 34: {
+          _tmp$3 = "\\\"";
+          break;
+        }
+        case 10: {
+          _tmp$3 = "\\n";
+          break;
+        }
+        case 13: {
+          _tmp$3 = "\\r";
+          break;
+        }
+        case 9: {
+          _tmp$3 = "\\t";
+          break;
+        }
+        default: {
+          _tmp$3 = _M0IPC14char4CharPB4Show10to__string(_decoded_char);
+        }
+      }
+      out = `${_tmp$2}${_tmp$3}`;
+      _tmp = _decoded_next_string_index;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return out;
+}
+function _M0FP25aidui3src15set__meta__name(yaml, name) {
+  if (name === "") {
+    return yaml;
+  }
+  const quoted = `\"${_M0FP25aidui3src12json__escape(name)}\"`;
+  const lines = _M0FP25aidui3src12split__lines(yaml);
+  let did_meta = false;
+  let did_top = false;
+  let out = "";
+  let first = true;
+  const _bind = lines.length;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const l = lines[_];
+      let rewritten = l;
+      if (!did_meta && _M0FP25aidui3src12starts__with(l, "  name:")) {
+        rewritten = `  name: ${quoted}`;
+        did_meta = true;
+      } else {
+        if (!did_top && _M0FP25aidui3src12starts__with(l, "name:")) {
+          rewritten = `name: ${quoted}`;
+          did_top = true;
+        }
+      }
+      if (first) {
+        out = rewritten;
+        first = false;
+      } else {
+        out = `${out}\n${rewritten}`;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return out;
+}
 function _M0FP25aidui3src6id__in(ids, target) {
   const _bind = ids.length;
   let _tmp = 0;
@@ -4742,6 +4852,7 @@ function _M0FP25aidui3src23new__plan__choice__html(templates_json) {
   let _try_err;
   _L: {
     _L$2: {
+      let n = 0;
       const _bind = _M0FPC14json13parse_2einner(new _M0TPC16string10StringView(templates_json, 0, templates_json.length), 1024);
       let _tmp;
       if (_bind.$tag === 1) {
@@ -4752,13 +4863,76 @@ function _M0FP25aidui3src23new__plan__choice__html(templates_json) {
         _try_err = _err._0;
         break _L$2;
       }
-      count = _M0FP25aidui3src7arr__at(_tmp, "templates").length;
+      const _bind$2 = _M0FP25aidui3src7arr__at(_tmp, "templates");
+      const _bind$3 = _bind$2.length;
+      let _tmp$2 = 0;
+      while (true) {
+        const _ = _tmp$2;
+        if (_ < _bind$3) {
+          const t = _bind$2[_];
+          if (_M0FP25aidui3src7str__at(t, "kind") === "reference") {
+            n = n + 1 | 0;
+          }
+          _tmp$2 = _ + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      count = n;
       break _L;
     }
     count = 0;
   }
   const count_hint = count > 0 ? ` <span class=\"badge text-bg-info\">${_M0MPC13int3Int18to__string_2einner(count, 10)} available</span>` : "";
-  return `<div class=\"d-flex justify-content-between align-items-center mb-3\"><h2 class=\"h4 mb-0\">New plan</h2><button id=\"new-cancel-btn\" class=\"btn btn-sm btn-outline-secondary\">Cancel</button></div><p class=\"text-secondary\">Choose how to start. You can edit everything in the structured editor afterwards; raw YAML stays available as an expert path.</p><div class=\"row g-3\"><div class=\"col-md-6\"><div class=\"card h-100\"><div class=\"card-body d-flex flex-column\"><h3 class=\"h5 card-title\">Start from a reference topology${count_hint}</h3><p class=\"card-text text-secondary flex-grow-1\">Clone a built-in reference design (mesh or Clos) into your own editable plan, then customize it in the structured editor. Recommended for most new plans.</p><button id=\"choice-reference\" class=\"btn btn-primary mt-2 align-self-start\">Browse reference topologies</button></div></div></div><div class=\"col-md-6\"><div class=\"card h-100\"><div class=\"card-body d-flex flex-column\"><h3 class=\"h5 card-title\">Import / paste YAML</h3><p class=\"card-text text-secondary flex-grow-1\">Paste or import an existing DIET/training topology plan. For expert users authoring the YAML directly.</p><button id=\"choice-import\" class=\"btn btn-outline-secondary mt-2 align-self-start\">Paste YAML</button></div></div></div></div>`;
+  return `<div class=\"d-flex justify-content-between align-items-center mb-3\"><h2 class=\"h4 mb-0\">New plan</h2><button id=\"new-cancel-btn\" class=\"btn btn-sm btn-outline-secondary\">Cancel</button></div><p class=\"text-secondary\">Choose how to start. You can edit everything in the structured editor afterwards; raw YAML stays available as an expert path.</p><div class=\"row g-3\"><div class=\"col-md-4\"><div class=\"card h-100\"><div class=\"card-body d-flex flex-column\"><h3 class=\"h5 card-title\">Start from a reference topology${count_hint}</h3><p class=\"card-text text-secondary flex-grow-1\">Clone a built-in reference design (mesh or Clos) into your own editable plan, then customize it in the structured editor. Recommended for most new plans.</p><button id=\"choice-reference\" class=\"btn btn-primary mt-2 align-self-start\">Browse reference topologies</button></div></div></div><div class=\"col-md-4\"><div class=\"card h-100\"><div class=\"card-body d-flex flex-column\"><h3 class=\"h5 card-title\">Create a guided draft</h3><p class=\"card-text text-secondary flex-grow-1\">Start a new topology from a minimal valid draft, then compose it in the structured editor. Good for building your own design from scratch.</p><button id=\"choice-draft\" class=\"btn btn-outline-primary mt-2 align-self-start\">Create a guided draft</button></div></div></div><div class=\"col-md-4\"><div class=\"card h-100\"><div class=\"card-body d-flex flex-column\"><h3 class=\"h5 card-title\">Import / paste YAML</h3><p class=\"card-text text-secondary flex-grow-1\">Paste or import an existing DIET/training topology plan. For expert users authoring the YAML directly.</p><button id=\"choice-import\" class=\"btn btn-outline-secondary mt-2 align-self-start\">Paste YAML</button></div></div></div></div>`;
+}
+function _M0FP25aidui3src19draft__picker__html(templates_json) {
+  let root;
+  let _try_err;
+  _L: {
+    _L$2: {
+      const _bind = _M0FPC14json13parse_2einner(new _M0TPC16string10StringView(templates_json, 0, templates_json.length), 1024);
+      if (_bind.$tag === 1) {
+        const _ok = _bind;
+        root = _ok._0;
+      } else {
+        const _err = _bind;
+        _try_err = _err._0;
+        break _L$2;
+      }
+      break _L;
+    }
+    return _M0FP25aidui3src9warn__box("Could not parse draft starters.");
+  }
+  let cards = "";
+  const _bind = _M0FP25aidui3src7arr__at(root, "templates");
+  const _bind$2 = _bind.length;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const t = _bind[_];
+      _L$2: {
+        const _p = _M0FP25aidui3src7str__at(t, "kind");
+        const _p$2 = "draft";
+        if (!(_p === _p$2)) {
+          break _L$2;
+        }
+        const id = _M0FP25aidui3src7str__at(t, "id");
+        const name = _M0FP25aidui3src7str__at(t, "name");
+        const topo = _M0FP25aidui3src7str__at(t, "topology");
+        const desc = _M0FP25aidui3src7str__at(t, "description");
+        cards = `${cards}<div class=\"col-md-6 mb-3\"><div class=\"card h-100\"><div class=\"card-body d-flex flex-column\"><h3 class=\"h6 card-title\">${_M0FP25aidui3src3esc(name)}</h3><span class=\"badge text-bg-info align-self-start mb-2\">${_M0FP25aidui3src3esc(topo)}</span><p class=\"card-text small text-secondary flex-grow-1\">${_M0FP25aidui3src3esc(desc)}</p><button id=\"use-template-${_M0FP25aidui3src3esc(id)}\" class=\"btn btn-sm btn-primary mt-2\">Use as starting point</button></div></div></div>`;
+        break _L$2;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return `<div class=\"d-flex justify-content-between align-items-center mb-3\"><h2 class=\"h4 mb-0\">Create a guided draft</h2><button id=\"new-cancel-btn\" class=\"btn btn-sm btn-outline-secondary\">Cancel</button></div><p class=\"text-secondary\">Start from a minimal valid draft, then compose it in the structured editor.</p><div id=\"reference-error\" class=\"mb-2\" role=\"alert\" aria-live=\"assertive\"></div><div class=\"mb-3\" style=\"max-width: 28rem;\"><label class=\"form-label\" for=\"draft-name\">Plan name</label><input id=\"draft-name\" class=\"form-control\" type=\"text\" placeholder=\"My new topology\"></div><div class=\"row\">${cards}</div>`;
 }
 function _M0FP25aidui3src13library__html(catalog_json) {
   let root;
@@ -4880,11 +5054,19 @@ function _M0FP25aidui3src24reference__gallery__html(templates_json) {
     const _ = _tmp;
     if (_ < _bind) {
       const t = tpls[_];
-      const id = _M0FP25aidui3src7str__at(t, "id");
-      const name = _M0FP25aidui3src7str__at(t, "name");
-      const topo = _M0FP25aidui3src7str__at(t, "topology");
-      const desc = _M0FP25aidui3src7str__at(t, "description");
-      cards = `${cards}<div class=\"col-md-6 col-lg-4 mb-3\"><div class=\"card h-100\"><div class=\"card-body d-flex flex-column\"><h3 class=\"h6 card-title\">${_M0FP25aidui3src3esc(name)}</h3><span class=\"badge text-bg-info align-self-start mb-2\">${_M0FP25aidui3src3esc(topo)}</span><p class=\"card-text small text-secondary flex-grow-1\">${_M0FP25aidui3src3esc(desc)}</p><button id=\"use-template-${_M0FP25aidui3src3esc(id)}\" class=\"btn btn-sm btn-primary mt-2\">Use as starting point</button></div></div></div>`;
+      _L$2: {
+        const _p = _M0FP25aidui3src7str__at(t, "kind");
+        const _p$2 = "reference";
+        if (!(_p === _p$2)) {
+          break _L$2;
+        }
+        const id = _M0FP25aidui3src7str__at(t, "id");
+        const name = _M0FP25aidui3src7str__at(t, "name");
+        const topo = _M0FP25aidui3src7str__at(t, "topology");
+        const desc = _M0FP25aidui3src7str__at(t, "description");
+        cards = `${cards}<div class=\"col-md-6 col-lg-4 mb-3\"><div class=\"card h-100\"><div class=\"card-body d-flex flex-column\"><h3 class=\"h6 card-title\">${_M0FP25aidui3src3esc(name)}</h3><span class=\"badge text-bg-info align-self-start mb-2\">${_M0FP25aidui3src3esc(topo)}</span><p class=\"card-text small text-secondary flex-grow-1\">${_M0FP25aidui3src3esc(desc)}</p><button id=\"use-template-${_M0FP25aidui3src3esc(id)}\" class=\"btn btn-sm btn-primary mt-2\">Use as starting point</button></div></div></div>`;
+        break _L$2;
+      }
       _tmp = _ + 1 | 0;
       continue;
     } else {
@@ -5124,76 +5306,6 @@ function _M0FP25aidui3src4jval(j) {
     return "";
   }
 }
-function _M0FP25aidui3src12json__escape(s) {
-  let out = "";
-  const _bind = s.length;
-  let _tmp = 0;
-  while (true) {
-    const _string_index = _tmp;
-    if (_string_index < _bind) {
-      let _decoded_next_string_index;
-      let _decoded_char;
-      _L: {
-        const _bind$2 = s.charCodeAt(_string_index);
-        if (_bind$2 >= 55296 && _bind$2 <= 56319 && (_string_index + 1 | 0) < _bind) {
-          const _bind$3 = s.charCodeAt(_string_index + 1 | 0);
-          if (_bind$3 >= 56320 && _bind$3 <= 57343) {
-            const _tmp$2 = _string_index + 2 | 0;
-            const _p = (((Math.imul(_bind$2 - 55296 | 0, 1024) | 0) + _bind$3 | 0) - 56320 | 0) + 65536 | 0;
-            _decoded_next_string_index = _tmp$2;
-            _decoded_char = _p;
-            break _L;
-          } else {
-            const _tmp$2 = _string_index + 1 | 0;
-            const _p = _bind$2;
-            _decoded_next_string_index = _tmp$2;
-            _decoded_char = _p;
-            break _L;
-          }
-        } else {
-          const _tmp$2 = _string_index + 1 | 0;
-          const _p = _bind$2;
-          _decoded_next_string_index = _tmp$2;
-          _decoded_char = _p;
-          break _L;
-        }
-      }
-      const _tmp$2 = out;
-      let _tmp$3;
-      switch (_decoded_char) {
-        case 92: {
-          _tmp$3 = "\\\\";
-          break;
-        }
-        case 34: {
-          _tmp$3 = "\\\"";
-          break;
-        }
-        case 10: {
-          _tmp$3 = "\\n";
-          break;
-        }
-        case 13: {
-          _tmp$3 = "\\r";
-          break;
-        }
-        case 9: {
-          _tmp$3 = "\\t";
-          break;
-        }
-        default: {
-          _tmp$3 = _M0IPC14char4CharPB4Show10to__string(_decoded_char);
-        }
-      }
-      out = `${_tmp$2}${_tmp$3}`;
-      _tmp = _decoded_next_string_index;
-      continue;
-    } else {
-      break;
-    }
-  }
-  return out;
-}
 function _M0FP25aidui3src12select__html(id, options, selected, blank, aria_label) {
   let opts = blank ? "<option value=\"\"></option>" : "";
   const _bind = options.length;
@@ -5231,13 +5343,13 @@ function _M0FP25aidui3src15select__strings(id, options, selected, aria_label) {
   }
   return `<select id=\"${_M0FP25aidui3src3esc(id)}\" class=\"form-select form-select-sm\" aria-label=\"${_M0FP25aidui3src3esc(aria_label)}\">${opts}</select>`;
 }
-function _M0FP25aidui3src12topo__selectN3optS364(current, v) {
+function _M0FP25aidui3src12topo__selectN3optS387(current, v) {
   const sel = v === current ? " selected" : "";
   return `<option value=\"${v}\"${sel}>${v}</option>`;
 }
 function _M0FP25aidui3src12topo__select(id, current, aria_label) {
   const blank = current === "" ? "<option value=\"\" selected></option>" : "";
-  return `<select id=\"${_M0FP25aidui3src3esc(id)}\" class=\"form-select form-select-sm\" aria-label=\"${_M0FP25aidui3src3esc(aria_label)}\">${blank}${_M0FP25aidui3src12topo__selectN3optS364(current, "mesh")}${_M0FP25aidui3src12topo__selectN3optS364(current, "clos")}</select>`;
+  return `<select id=\"${_M0FP25aidui3src3esc(id)}\" class=\"form-select form-select-sm\" aria-label=\"${_M0FP25aidui3src3esc(aria_label)}\">${blank}${_M0FP25aidui3src12topo__selectN3optS387(current, "mesh")}${_M0FP25aidui3src12topo__selectN3optS387(current, "clos")}</select>`;
 }
 function _M0FP25aidui3src15override__value(sw) {
   const _bind = _M0FP25aidui3src3get(sw, "override_quantity");
@@ -5870,6 +5982,9 @@ function _M0FP25aidui3src21open__new__plan__form() {
     _M0FP25aidui3src9on__click("choice-reference", () => {
       _M0FP25aidui3src24load__reference__gallery();
     });
+    _M0FP25aidui3src9on__click("choice-draft", () => {
+      _M0FP25aidui3src19open__draft__picker(templates_json);
+    });
     _M0FP25aidui3src9on__click("choice-import", () => {
       _M0FP25aidui3src18open__import__form(templates_json);
     });
@@ -6273,6 +6388,122 @@ function _M0FP25aidui3src10save__plan(id) {
     _M0FP25aidui3src12load__detail(id);
   });
 }
+function _M0FP25aidui3src19open__draft__picker(templates_json) {
+  _M0FP25aidui3src9set__html("app", _M0FP25aidui3src19draft__picker__html(templates_json));
+  _M0FP25aidui3src9on__click("new-cancel-btn", () => {
+    _M0FP25aidui3src11load__plans("app");
+  });
+  _M0FP25aidui3src18wire__draft__cards(templates_json);
+}
+function _M0FP25aidui3src18wire__draft__cards(templates_json) {
+  let root;
+  let _try_err;
+  _L: {
+    _L$2: {
+      const _bind = _M0FPC14json13parse_2einner(new _M0TPC16string10StringView(templates_json, 0, templates_json.length), 1024);
+      if (_bind.$tag === 1) {
+        const _ok = _bind;
+        root = _ok._0;
+      } else {
+        const _err = _bind;
+        _try_err = _err._0;
+        break _L$2;
+      }
+      break _L;
+    }
+    return undefined;
+  }
+  const _bind = _M0FP25aidui3src7arr__at(root, "templates");
+  const _bind$2 = _bind.length;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const t = _bind[_];
+      _L$2: {
+        const _p = _M0FP25aidui3src7str__at(t, "kind");
+        const _p$2 = "draft";
+        if (!(_p === _p$2)) {
+          break _L$2;
+        }
+        const id = _M0FP25aidui3src7str__at(t, "id");
+        _M0FP25aidui3src9on__click(`use-template-${id}`, () => {
+          _M0FP25aidui3src21create__guided__draft(id);
+        });
+        break _L$2;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP25aidui3src21create__guided__draft(template_id) {
+  const draft_name = _M0FP25aidui3src10get__value("draft-name");
+  _M0FP25aidui3src8api__get(`/templates/${template_id}`, (ok, status, body) => {
+    if (!ok || _M0FP25aidui3src16body__has__error(body)) {
+      _M0FP25aidui3src9set__html("reference-error", _M0FP25aidui3src11error__html(status, body));
+      return undefined;
+    }
+    let root;
+    let _try_err;
+    _L: {
+      _L$2: {
+        const _bind = _M0FPC14json13parse_2einner(new _M0TPC16string10StringView(body, 0, body.length), 1024);
+        if (_bind.$tag === 1) {
+          const _ok = _bind;
+          root = _ok._0;
+        } else {
+          const _err = _bind;
+          _try_err = _err._0;
+          break _L$2;
+        }
+        break _L;
+      }
+      return undefined;
+    }
+    const training = _M0FP25aidui3src7str__at(root, "training");
+    _M0FP25aidui3src8api__get("/plans", (pok, ps, pbody) => {
+      if (!pok || _M0FP25aidui3src16body__has__error(pbody)) {
+        _M0FP25aidui3src9set__html("reference-error", _M0FP25aidui3src11error__html(ps, pbody));
+        return undefined;
+      }
+      const base = _M0FP25aidui3src14read__case__id(training);
+      const id_safe = base === "" ? training : _M0FP25aidui3src21clone__yaml__identity(training, _M0FP25aidui3src13clone__suffix(pbody, base));
+      const cloned = _M0FP25aidui3src15set__meta__name(id_safe, draft_name);
+      _M0FP25aidui3src9api__post("/plans", cloned, (ok2, status2, body2) => {
+        if (!ok2 || _M0FP25aidui3src16body__has__error(body2)) {
+          _M0FP25aidui3src9set__html("reference-error", _M0FP25aidui3src11error__html(status2, body2));
+          return undefined;
+        }
+        let r2;
+        let _try_err$2;
+        _L$2: {
+          _L$3: {
+            const _bind = _M0FPC14json13parse_2einner(new _M0TPC16string10StringView(body2, 0, body2.length), 1024);
+            if (_bind.$tag === 1) {
+              const _ok = _bind;
+              r2 = _ok._0;
+            } else {
+              const _err = _bind;
+              _try_err$2 = _err._0;
+              break _L$3;
+            }
+            break _L$2;
+          }
+          return undefined;
+        }
+        const new_id = _M0FP25aidui3src7str__at(r2, "id");
+        if (new_id === "") {
+          _M0FP25aidui3src9set__html("reference-error", _M0FP25aidui3src11error__html(0, body2));
+          return undefined;
+        }
+        _M0FP25aidui3src25attach__template__overlay(template_id, new_id);
+      });
+    });
+  });
+}
 function _M0FP25aidui3src18open__import__form(templates_json) {
   _M0FP25aidui3src9set__html("app", _M0FP25aidui3src21new__plan__form__html(templates_json));
   _M0FP25aidui3src9on__click("new-cancel-btn", () => {
@@ -6539,4 +6770,4 @@ function _M0FP25aidui3src11main__entry() {
   });
   _M0FP25aidui3src11load__plans("app");
 }
-export { _M0FP25aidui3src21clone__yaml__identity as clone_yaml_identity, _M0FP25aidui3src14next__free__id as next_free_id, _M0FP25aidui3src16validating__html as validating_html, _M0FP25aidui3src13loading__html as loading_html, _M0FP25aidui3src21new__plan__form__html as new_plan_form_html, _M0FP25aidui3src23new__plan__choice__html as new_plan_choice_html, _M0FP25aidui3src13library__html as library_html, _M0FP25aidui3src24reference__gallery__html as reference_gallery_html, _M0FP25aidui3src22overlay__section__html as overlay_section_html, _M0FP25aidui3src23structure__editor__html as structure_editor_html, _M0FP25aidui3src18render__plan__list as render_plan_list, _M0FP25aidui3src20render__plan__detail as render_plan_detail, _M0FP25aidui3src11render__bom as render_bom, _M0FP25aidui3src18download__bom__csv as download_bom_csv, _M0FP25aidui3src13load__overlay as load_overlay, _M0FP25aidui3src13save__overlay as save_overlay, _M0FP25aidui3src20validate__structured as validate_structured, _M0FP25aidui3src16download__wiring as download_wiring, _M0FP25aidui3src13trigger__calc as trigger_calc, _M0FP25aidui3src13validate__raw as validate_raw, _M0FP25aidui3src11load__plans as load_plans, _M0FP25aidui3src24load__reference__gallery as load_reference_gallery, _M0FP25aidui3src16add__nic__submit as add_nic_submit, _M0FP25aidui3src26add__switch__class__submit as add_switch_class_submit, _M0FP25aidui3src17add__zone__submit as add_zone_submit, _M0FP25aidui3src13load__library as load_library, _M0FP25aidui3src11main__entry as main_entry }
+export { _M0FP25aidui3src21clone__yaml__identity as clone_yaml_identity, _M0FP25aidui3src15set__meta__name as set_meta_name, _M0FP25aidui3src14next__free__id as next_free_id, _M0FP25aidui3src16validating__html as validating_html, _M0FP25aidui3src13loading__html as loading_html, _M0FP25aidui3src21new__plan__form__html as new_plan_form_html, _M0FP25aidui3src23new__plan__choice__html as new_plan_choice_html, _M0FP25aidui3src19draft__picker__html as draft_picker_html, _M0FP25aidui3src13library__html as library_html, _M0FP25aidui3src24reference__gallery__html as reference_gallery_html, _M0FP25aidui3src22overlay__section__html as overlay_section_html, _M0FP25aidui3src23structure__editor__html as structure_editor_html, _M0FP25aidui3src18render__plan__list as render_plan_list, _M0FP25aidui3src20render__plan__detail as render_plan_detail, _M0FP25aidui3src11render__bom as render_bom, _M0FP25aidui3src18download__bom__csv as download_bom_csv, _M0FP25aidui3src13load__overlay as load_overlay, _M0FP25aidui3src13save__overlay as save_overlay, _M0FP25aidui3src20validate__structured as validate_structured, _M0FP25aidui3src16download__wiring as download_wiring, _M0FP25aidui3src13trigger__calc as trigger_calc, _M0FP25aidui3src13validate__raw as validate_raw, _M0FP25aidui3src11load__plans as load_plans, _M0FP25aidui3src24load__reference__gallery as load_reference_gallery, _M0FP25aidui3src16add__nic__submit as add_nic_submit, _M0FP25aidui3src26add__switch__class__submit as add_switch_class_submit, _M0FP25aidui3src17add__zone__submit as add_zone_submit, _M0FP25aidui3src13load__library as load_library, _M0FP25aidui3src11main__entry as main_entry }

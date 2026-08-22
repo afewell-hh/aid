@@ -83,6 +83,46 @@ pub fn clone_yaml_identity(yaml : String, suffix : String) -> String {
   out
 }
 
+// set_meta_name rewrites a plan YAML's meta.name to `name` (the guided-draft
+// user-entered name, #75 slice 3): it replaces the value of the FIRST
+// 2-space-indented `name:` line (the meta block) and any column-0 fallback
+// `name:`. An empty `name` leaves the YAML unchanged (keep the starter's default).
+// Line-based, like clone_yaml_identity (no YAML lib in MoonBit-JS).
+//
+// The value is emitted as a YAML DOUBLE-QUOTED scalar (json_escape covers the
+// exact escapes YAML double-quoted style allows: \\ \" \n \r \t), so a name with
+// YAML-significant characters (`:`, `#`, quotes, leading spaces) stays a single
+// valid scalar and cannot break or truncate the plan when Store.Create reparses
+// it (devb #90 review).
+pub fn set_meta_name(yaml : String, name : String) -> String {
+  if name == "" {
+    return yaml
+  }
+  let quoted = "\"" + json_escape(name) + "\""
+  let lines = split_lines(yaml)
+  let mut did_meta = false
+  let mut did_top = false
+  let mut out = ""
+  let mut first = true
+  for l in lines {
+    let mut rewritten = l
+    if !did_meta && starts_with(l, "  name:") {
+      rewritten = "  name: " + quoted
+      did_meta = true
+    } else if !did_top && starts_with(l, "name:") {
+      rewritten = "name: " + quoted
+      did_top = true
+    }
+    if first {
+      out = rewritten
+      first = false
+    } else {
+      out = out + "\n" + rewritten
+    }
+  }
+  out
+}
+
 // next_free_id returns the first FREE plan id given the current /api/plans list
 // JSON and a desired id: `desired` when unused, else `desired-2`, `desired-3`, …
 // This is the shared collision primitive both clone paths (reference clone +
@@ -486,8 +526,16 @@ pub fn new_plan_form_html(templates_json : String) -> String {
 // The wiring (app.mbt open_new_plan_form) routes #choice-reference → the reference
 // gallery and #choice-import → new_plan_form_html.
 pub fn new_plan_choice_html(templates_json : String) -> String {
+  // Count only reference topologies — the badge sits on the reference card, and
+  // the reference gallery renders kind:"reference" only (drafts are excluded).
   let count = try {
-    arr_at(@json.parse(templates_json), "templates").length()
+    let mut n = 0
+    for t in arr_at(@json.parse(templates_json), "templates") {
+      if str_at(t, "kind") == "reference" {
+        n = n + 1
+      }
+    }
+    n
   } catch {
     _ => 0
   }
@@ -502,18 +550,63 @@ pub fn new_plan_choice_html(templates_json : String) -> String {
   "<p class=\"text-secondary\">Choose how to start. You can edit everything in the structured editor afterwards; raw YAML stays available as an expert path.</p>" +
   "<div class=\"row g-3\">" +
   // Primary: reference topology (the recommended golden path).
-  "<div class=\"col-md-6\"><div class=\"card h-100\"><div class=\"card-body d-flex flex-column\">" +
+  "<div class=\"col-md-4\"><div class=\"card h-100\"><div class=\"card-body d-flex flex-column\">" +
   "<h3 class=\"h5 card-title\">Start from a reference topology\{count_hint}</h3>" +
   "<p class=\"card-text text-secondary flex-grow-1\">Clone a built-in reference design (mesh or Clos) into your own editable plan, then customize it in the structured editor. Recommended for most new plans.</p>" +
   "<button id=\"choice-reference\" class=\"btn btn-primary mt-2 align-self-start\">Browse reference topologies</button>" +
   "</div></div></div>" +
+  // Guided draft: start a minimal valid topology from scratch (#75 slice 3).
+  "<div class=\"col-md-4\"><div class=\"card h-100\"><div class=\"card-body d-flex flex-column\">" +
+  "<h3 class=\"h5 card-title\">Create a guided draft</h3>" +
+  "<p class=\"card-text text-secondary flex-grow-1\">Start a new topology from a minimal valid draft, then compose it in the structured editor. Good for building your own design from scratch.</p>" +
+  "<button id=\"choice-draft\" class=\"btn btn-outline-primary mt-2 align-self-start\">Create a guided draft</button>" +
+  "</div></div></div>" +
   // Expert: import / paste YAML (the D25 escape hatch).
-  "<div class=\"col-md-6\"><div class=\"card h-100\"><div class=\"card-body d-flex flex-column\">" +
+  "<div class=\"col-md-4\"><div class=\"card h-100\"><div class=\"card-body d-flex flex-column\">" +
   "<h3 class=\"h5 card-title\">Import / paste YAML</h3>" +
   "<p class=\"card-text text-secondary flex-grow-1\">Paste or import an existing DIET/training topology plan. For expert users authoring the YAML directly.</p>" +
   "<button id=\"choice-import\" class=\"btn btn-outline-secondary mt-2 align-self-start\">Paste YAML</button>" +
   "</div></div></div>" +
   "</div>"
+}
+
+// draft_picker_html: the guided draft-from-scratch picker (#75 slice 3). Lists
+// only the AID-authored draft starters (kind:"draft") from the GET /api/templates
+// JSON — reference topologies are excluded (they live in the reference gallery) —
+// plus a plan-name field (#draft-name). Each draft's "Use as starting point"
+// control (id "use-template-<id>") reuses the #87 collision-safe clone chain; the
+// wiring applies #draft-name to the created plan's meta.name.
+pub fn draft_picker_html(templates_json : String) -> String {
+  let root = try {
+    @json.parse(templates_json)
+  } catch {
+    _ => return warn_box("Could not parse draft starters.")
+  }
+  let mut cards = ""
+  for t in arr_at(root, "templates") {
+    if str_at(t, "kind") != "draft" {
+      continue
+    }
+    let id = str_at(t, "id")
+    let name = str_at(t, "name")
+    let topo = str_at(t, "topology")
+    let desc = str_at(t, "description")
+    cards = cards +
+      "<div class=\"col-md-6 mb-3\"><div class=\"card h-100\"><div class=\"card-body d-flex flex-column\">" +
+      "<h3 class=\"h6 card-title\">\{esc(name)}</h3>" +
+      "<span class=\"badge text-bg-info align-self-start mb-2\">\{esc(topo)}</span>" +
+      "<p class=\"card-text small text-secondary flex-grow-1\">\{esc(desc)}</p>" +
+      "<button id=\"use-template-\{esc(id)}\" class=\"btn btn-sm btn-primary mt-2\">Use as starting point</button>" +
+      "</div></div></div>"
+  }
+  "<div class=\"d-flex justify-content-between align-items-center mb-3\">" +
+  "<h2 class=\"h4 mb-0\">Create a guided draft</h2>" +
+  "<button id=\"new-cancel-btn\" class=\"btn btn-sm btn-outline-secondary\">Cancel</button></div>" +
+  "<p class=\"text-secondary\">Start from a minimal valid draft, then compose it in the structured editor.</p>" +
+  "<div id=\"reference-error\" class=\"mb-2\" role=\"alert\" aria-live=\"assertive\"></div>" +
+  "<div class=\"mb-3\" style=\"max-width: 28rem;\"><label class=\"form-label\" for=\"draft-name\">Plan name</label>" +
+  "<input id=\"draft-name\" class=\"form-control\" type=\"text\" placeholder=\"My new topology\"></div>" +
+  "<div class=\"row\">\{cards}</div>"
 }
 
 // library_html: render the read-only Library browse table from the
@@ -609,6 +702,12 @@ pub fn reference_gallery_html(templates_json : String) -> String {
   let tpls = arr_at(root, "templates")
   let mut cards = ""
   for t in tpls {
+    // Only reference topologies belong in this gallery — guided-draft starters
+    // (kind:"draft", #75 slice 3) are surfaced by the draft picker instead and
+    // must never leak in here.
+    if str_at(t, "kind") != "reference" {
+      continue
+    }
     let id = str_at(t, "id")
     let name = str_at(t, "name")
     let topo = str_at(t, "topology")

@@ -60,7 +60,17 @@ func Union(cats ...*catalog.Catalog) (*catalog.Catalog, error) {
 // catalog.Merge design.Resolve uses) so Library rows carry real SKU identity.
 func BuiltinCatalog() (*catalog.Catalog, error) {
 	var cats []*catalog.Catalog
-	for _, id := range templates.IDs() {
+	for _, tpl := range templates.List() {
+		// The built-in Library is the union over the shipped REFERENCE topologies
+		// (#80). AID-authored guided-draft starters (kind:"draft", #75 slice 3) are
+		// not reusable reference inventory — and a minimal draft that reuses a
+		// reference's overlay would surface partial (barer) definitions of that
+		// reference's configured classes, conflicting with the full ones. Exclude
+		// them; drafts are validated on their own terms (internal/design).
+		if tpl.Kind != "reference" {
+			continue
+		}
+		id := tpl.ID
 		training, ok := templates.Training(id)
 		if !ok {
 			return nil, fmt.Errorf("library: template %q has no training.yaml", id)

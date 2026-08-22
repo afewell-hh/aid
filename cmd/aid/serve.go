@@ -200,6 +200,7 @@ func (a *api) getTemplate(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"id":       tpl.ID,
 		"name":     tpl.Name,
+		"kind":     tpl.Kind,
 		"topology": tpl.Topology,
 		"training": string(training),
 		"overlay":  string(overlay),

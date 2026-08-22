@@ -61,15 +61,25 @@ func TestBuiltinReferenceIdentity_Consistent(t *testing.T) {
 		{Name: "hh_gateway", Version: "1"},
 		{Name: "sw_ds5000_leaf_dt", Version: "1"},
 	}
+	// The strict built-in Library union is over the shipped REFERENCE topologies
+	// only (#80); AID-authored guided-draft starters (kind:"draft", #75 slice 3)
+	// are excluded from it and validated on their own terms, so the cross-
+	// reference identity contract does not apply to them.
+	var refIDs []string
+	for _, tpl := range templates.List() {
+		if tpl.Kind == "reference" {
+			refIDs = append(refIDs, tpl.ID)
+		}
+	}
 	cats := map[string]*catalog.Catalog{}
-	for _, id := range templates.IDs() {
+	for _, id := range refIDs {
 		cats[id] = ingestTemplate(t, id)
 	}
 	for _, cid := range conflictIDs {
 		var ref *catalog.Item
 		var refTid string
 		defined := 0
-		for _, tid := range templates.IDs() {
+		for _, tid := range refIDs {
 			it, ok := cats[tid].Get(cid)
 			if !ok {
 				continue

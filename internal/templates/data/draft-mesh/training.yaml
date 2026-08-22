@@ -1,0 +1,492 @@
+meta:
+  case_id: draft_mesh
+  name: New Mesh Draft
+  description: >
+    Minimal guided mesh draft: one managed server-leaf (Celestica DS2000) with a
+    25GbE server zone and a single server class connected by one 25GbE link.
+    A complete, valid starting point — extend it in the structured editor.
+  version: 1
+  managed_by: yaml
+  tags:
+    - draft
+    - mesh
+reference_data:
+  manufacturers:
+    - id: generic
+      name: Generic
+      slug: generic
+    - id: celestica
+      name: Celestica
+      slug: celestica
+    - id: nvidia
+      name: NVIDIA
+      slug: nvidia
+
+  device_types:
+    - id: sw_ds5000_leaf_dt
+      manufacturer: celestica
+      model: celestica-ds5000
+      slug: celestica-ds5000
+    - id: sw_ds2000_inb_dt
+      manufacturer: celestica
+      model: Celestica DS2000
+      slug: celestica-ds2000
+      interface_templates:
+        - name: M1
+          type: 1000base-t
+        - name: E1/1
+          type: 25gbase-x-sfp28
+        - name: E1/2
+          type: 25gbase-x-sfp28
+        - name: E1/3
+          type: 25gbase-x-sfp28
+        - name: E1/4
+          type: 25gbase-x-sfp28
+        - name: E1/5
+          type: 25gbase-x-sfp28
+        - name: E1/6
+          type: 25gbase-x-sfp28
+        - name: E1/7
+          type: 25gbase-x-sfp28
+        - name: E1/8
+          type: 25gbase-x-sfp28
+        - name: E1/9
+          type: 25gbase-x-sfp28
+        - name: E1/10
+          type: 25gbase-x-sfp28
+        - name: E1/11
+          type: 25gbase-x-sfp28
+        - name: E1/12
+          type: 25gbase-x-sfp28
+        - name: E1/13
+          type: 25gbase-x-sfp28
+        - name: E1/14
+          type: 25gbase-x-sfp28
+        - name: E1/15
+          type: 25gbase-x-sfp28
+        - name: E1/16
+          type: 25gbase-x-sfp28
+        - name: E1/17
+          type: 25gbase-x-sfp28
+        - name: E1/18
+          type: 25gbase-x-sfp28
+        - name: E1/19
+          type: 25gbase-x-sfp28
+        - name: E1/20
+          type: 25gbase-x-sfp28
+        - name: E1/21
+          type: 25gbase-x-sfp28
+        - name: E1/22
+          type: 25gbase-x-sfp28
+        - name: E1/23
+          type: 25gbase-x-sfp28
+        - name: E1/24
+          type: 25gbase-x-sfp28
+        - name: E1/25
+          type: 25gbase-x-sfp28
+        - name: E1/26
+          type: 25gbase-x-sfp28
+        - name: E1/27
+          type: 25gbase-x-sfp28
+        - name: E1/28
+          type: 25gbase-x-sfp28
+        - name: E1/29
+          type: 25gbase-x-sfp28
+        - name: E1/30
+          type: 25gbase-x-sfp28
+        - name: E1/31
+          type: 25gbase-x-sfp28
+        - name: E1/32
+          type: 25gbase-x-sfp28
+        - name: E1/33
+          type: 25gbase-x-sfp28
+        - name: E1/34
+          type: 25gbase-x-sfp28
+        - name: E1/35
+          type: 25gbase-x-sfp28
+        - name: E1/36
+          type: 25gbase-x-sfp28
+        - name: E1/37
+          type: 25gbase-x-sfp28
+        - name: E1/38
+          type: 25gbase-x-sfp28
+        - name: E1/39
+          type: 25gbase-x-sfp28
+        - name: E1/40
+          type: 25gbase-x-sfp28
+        - name: E1/41
+          type: 25gbase-x-sfp28
+        - name: E1/42
+          type: 25gbase-x-sfp28
+        - name: E1/43
+          type: 25gbase-x-sfp28
+        - name: E1/44
+          type: 25gbase-x-sfp28
+        - name: E1/45
+          type: 25gbase-x-sfp28
+        - name: E1/46
+          type: 25gbase-x-sfp28
+        - name: E1/47
+          type: 25gbase-x-sfp28
+        - name: E1/48
+          type: 25gbase-x-sfp28
+        - name: E1/49
+          type: 100gbase-x-qsfp28
+        - name: E1/50
+          type: 100gbase-x-qsfp28
+        - name: E1/51
+          type: 100gbase-x-qsfp28
+        - name: E1/52
+          type: 100gbase-x-qsfp28
+        - name: E1/53
+          type: 100gbase-x-qsfp28
+        - name: E1/54
+          type: 100gbase-x-qsfp28
+        - name: E1/55
+          type: 100gbase-x-qsfp28
+        - name: E1/56
+          type: 100gbase-x-qsfp28
+    - id: sw_ds1000_oob_dt
+      manufacturer: celestica
+      model: Celestica DS1000
+      slug: celestica-ds1000
+      interface_templates:
+        - name: M1
+          type: 1000base-t
+        - name: E1/1
+          type: 1000base-t
+        - name: E1/2
+          type: 1000base-t
+        - name: E1/3
+          type: 1000base-t
+        - name: E1/4
+          type: 1000base-t
+        - name: E1/5
+          type: 1000base-t
+        - name: E1/6
+          type: 1000base-t
+        - name: E1/7
+          type: 1000base-t
+        - name: E1/8
+          type: 1000base-t
+        - name: E1/9
+          type: 1000base-t
+        - name: E1/10
+          type: 1000base-t
+        - name: E1/11
+          type: 1000base-t
+        - name: E1/12
+          type: 1000base-t
+        - name: E1/13
+          type: 1000base-t
+        - name: E1/14
+          type: 1000base-t
+        - name: E1/15
+          type: 1000base-t
+        - name: E1/16
+          type: 1000base-t
+        - name: E1/17
+          type: 1000base-t
+        - name: E1/18
+          type: 1000base-t
+        - name: E1/19
+          type: 1000base-t
+        - name: E1/20
+          type: 1000base-t
+        - name: E1/21
+          type: 1000base-t
+        - name: E1/22
+          type: 1000base-t
+        - name: E1/23
+          type: 1000base-t
+        - name: E1/24
+          type: 1000base-t
+        - name: E1/25
+          type: 1000base-t
+        - name: E1/26
+          type: 1000base-t
+        - name: E1/27
+          type: 1000base-t
+        - name: E1/28
+          type: 1000base-t
+        - name: E1/29
+          type: 1000base-t
+        - name: E1/30
+          type: 1000base-t
+        - name: E1/31
+          type: 1000base-t
+        - name: E1/32
+          type: 1000base-t
+        - name: E1/33
+          type: 1000base-t
+        - name: E1/34
+          type: 1000base-t
+        - name: E1/35
+          type: 1000base-t
+        - name: E1/36
+          type: 1000base-t
+        - name: E1/37
+          type: 1000base-t
+        - name: E1/38
+          type: 1000base-t
+        - name: E1/39
+          type: 1000base-t
+        - name: E1/40
+          type: 1000base-t
+        - name: E1/41
+          type: 1000base-t
+        - name: E1/42
+          type: 1000base-t
+        - name: E1/43
+          type: 1000base-t
+        - name: E1/44
+          type: 1000base-t
+        - name: E1/45
+          type: 1000base-t
+        - name: E1/46
+          type: 1000base-t
+        - name: E1/47
+          type: 1000base-t
+        - name: E1/48
+          type: 1000base-t
+        - name: E1/49
+          type: 10gbase-x-sfpp
+        - name: E1/50
+          type: 10gbase-x-sfpp
+        - name: E1/51
+          type: 10gbase-x-sfpp
+        - name: E1/52
+          type: 10gbase-x-sfpp
+        - name: E1/53
+          type: 10gbase-x-sfpp
+        - name: E1/54
+          type: 10gbase-x-sfpp
+        - name: E1/55
+          type: 10gbase-x-sfpp
+        - name: E1/56
+          type: 10gbase-x-sfpp
+    - id: srv_xpu_generic_dt
+      manufacturer: generic
+      model: OCP-Compliant xPU Server
+      slug: ocp-compliant-xpu-server
+      u_height: 4
+      is_full_depth: true
+    - id: srv_storage_generic_dt
+      manufacturer: generic
+      model: OCP-Compliant Storage Server
+      slug: ocp-compliant-storage-server
+      u_height: 2
+      is_full_depth: true
+    - id: srv_metadata_generic_dt
+      manufacturer: generic
+      model: OCP-Compliant Metadata Server
+      slug: ocp-compliant-metadata-server
+      u_height: 1
+      is_full_depth: false
+    - id: srv_hh_gateway_dt
+      manufacturer: generic
+      model: Hedgehog Gateway x86
+      slug: hedgehog-gateway-x86
+      u_height: 1
+      is_full_depth: false
+    - id: srv_hh_controller_dt
+      manufacturer: generic
+      model: Hedgehog Controller x86
+      slug: hedgehog-controller-x86
+      u_height: 1
+      is_full_depth: false
+
+  device_type_extensions:
+    - id: sw_ds5000_soc_storage_scale_out_ext
+      device_type: sw_ds5000_leaf_dt
+      mclag_capable: false
+      hedgehog_roles: [server-leaf, spine]
+      supported_breakouts: [1x800g, 2x400g, 4x200g, 8x100g]
+      native_speed: 800
+      hedgehog_profile_name: celestica-ds5000
+      notes: Canonical DS5000 used as SoC/storage/scale-out mesh leaf for the XOC-64 composed OPG-64 topology.
+    - id: sw_ds2000_inb_ext
+      device_type: sw_ds2000_inb_dt
+      mclag_capable: false
+      hedgehog_roles: [server-leaf]
+      supported_breakouts: []
+      native_speed: 25
+      uplink_ports: 8
+      hedgehog_profile_name: celestica-ds2000
+      notes: DS2000 in-band management fabric for 25GbE server management links.
+    - id: sw_ds1000_oob_ext
+      device_type: sw_ds1000_oob_dt
+      mclag_capable: false
+      hedgehog_roles: [server-leaf]
+      supported_breakouts: []
+      native_speed: 1
+      uplink_ports: 8
+      hedgehog_profile_name: celestica-ds1000
+      notes: DS1000 OOB management switch pair with explicit interface templates including M1.
+
+  breakout_options:
+    - id: b_1x800
+      breakout_id: 1x800g
+      from_speed: 800
+      logical_ports: 1
+      logical_speed: 800
+      optic_type: OSFP-800G-DR8
+    - id: brk_2x400_osfp
+      breakout_id: 2x400g
+      from_speed: 800
+      logical_ports: 2
+      logical_speed: 400
+      optic_type: OSFP-800G-2x400G-DR4
+    - id: brk_4x200_osfp
+      breakout_id: 4x200g
+      from_speed: 800
+      logical_ports: 4
+      logical_speed: 200
+      optic_type: OSFP-800G-4x200G-DR4
+    - id: b_1x25
+      breakout_id: 1x25g
+      from_speed: 25
+      logical_ports: 1
+      logical_speed: 25
+    - id: b_1x10
+      breakout_id: 1x10g
+      from_speed: 10
+      logical_ports: 1
+      logical_speed: 10
+    - id: b_1x1
+      breakout_id: 1x1g
+      from_speed: 1
+      logical_ports: 1
+      logical_speed: 1
+
+  module_types:
+    - id: nic_xpu_scale_out_8x400
+      manufacturer: nvidia
+      model: Generic xPU Scale-Out 8x400G NIC
+      interface_templates:
+        - name: so0
+          type: other
+        - name: so1
+          type: other
+        - name: so2
+          type: other
+        - name: so3
+          type: other
+        - name: so4
+          type: other
+        - name: so5
+          type: other
+        - name: so6
+          type: other
+        - name: so7
+          type: other
+    - id: nic_xpu_soc_storage_2x200
+      manufacturer: nvidia
+      model: Generic xPU SoC/Storage 2x200G NIC
+      interface_templates:
+        - name: ss0
+          type: other
+        - name: ss1
+          type: other
+    - id: nic_dual_200g
+      manufacturer: generic
+      model: Generic Dual-Port 200G NIC
+      interface_templates:
+        - name: port0
+          type: other
+        - name: port1
+          type: other
+    - id: nic_dual_25g
+      manufacturer: generic
+      model: Generic Dual-Port 25GbE NIC
+      interface_templates:
+        - name: mgmt0
+          type: other
+        - name: mgmt1
+          type: other
+    - id: bmc_module
+      manufacturer: generic
+      model: BMC Management Port
+      interface_templates:
+        - name: bmc0
+          type: other
+    - id: osfp_400g_dr4
+      manufacturer: generic
+      model: OSFP-400G-DR4
+    - id: qsfp112_200gbase_sr2
+      manufacturer: generic
+      model: QSFP112-200GBASE-SR2
+    - id: sfp28_25gbase_sr
+      manufacturer: generic
+      model: SFP28-25GBASE-SR
+    - id: sfp_plus_10gbase_sr
+      manufacturer: generic
+      model: SFP+-10GBASE-SR
+    - id: rj45_1000base_t
+      manufacturer: generic
+      model: RJ45-1000BASE-T
+    - id: r4113_a9221_dr
+      manufacturer: celestica
+      model: R4113-A9221-DR
+    - id: r4113_a9220_vr
+      manufacturer: celestica
+      model: R4113-A9220-VR
+
+
+plan:
+  name: New Mesh Draft
+  status: draft
+  description: >
+    Guided draft-from-scratch starter (AID-authored, not an XOC oracle). One
+    DS2000 in-band-management server-leaf, one 25GbE server zone, one server
+    class with a dual-25GbE NIC, and one connected port. Compute-valid; every
+    catalog id is a real xoc-64 reference id so the structured-editor palettes
+    are fully populated.
+
+switch_classes:
+  - switch_class_id: mgmt_leaf
+    fabric_name: inb-mgmt
+    fabric_class: managed
+    hedgehog_role: server-leaf
+    device_type_extension: sw_ds2000_inb_ext
+    topology_mode: mesh
+    override_quantity: 2
+    uplink_ports_per_switch: 8
+    mclag_pair: false
+
+switch_port_zones:
+  - switch_class: mgmt_leaf
+    zone_name: mgmt_server_25g
+    zone_type: server
+    port_spec: 1-24
+    breakout_option: b_1x25
+    transceiver_module_type: sfp28_25gbase_sr
+    allocation_strategy: sequential
+    priority: 10
+
+server_classes:
+  - server_class_id: mgmt_server
+    description: Draft server class — extend or replace in the structured editor
+    category: infrastructure
+    quantity: 2
+    gpus_per_server: 0
+    server_device_type: srv_metadata_generic_dt
+
+server_nics:
+  - server_class: mgmt_server
+    nic_id: inb_mgmt
+    module_type: nic_dual_25g
+
+server_connections:
+  - server_class: mgmt_server
+    connection_id: inb-mgmt
+    connection_name: inb-mgmt
+    nic: inb_mgmt
+    port_index: 0
+    ports_per_connection: 1
+    hedgehog_conn_type: unbundled
+    distribution: same-switch
+    target_zone: mgmt_leaf/mgmt_server_25g
+    speed: 25
+    port_type: data
+    transceiver_module_type: sfp28_25gbase_sr
