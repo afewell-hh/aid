@@ -117,13 +117,43 @@ test("guided-draft applies the user-entered #draft-name to the created plan's me
   await flush();
   await flush();
   assert.ok(postedBody, "expected a POST /api/plans for the guided draft");
-  // The user's name must reach the created plan (meta.name), not the starter's
-  // default label and not a "(copy)"-suffixed template name.
+  // The user's name must reach the created plan (meta.name) as a quoted YAML
+  // scalar, not the starter's default label nor a "(copy)"-suffixed template name.
   assert.match(
     postedBody,
-    new RegExp("name:\\s*" + enteredName + "\\b"),
+    new RegExp('name:\\s*"' + enteredName + '"'),
     "the entered #draft-name must be applied to the created plan's meta.name (not a dead field)",
   );
+});
+
+// set_meta_name must emit a SAFE YAML double-quoted scalar so a name with
+// YAML-significant characters can't break or truncate the plan when Store.Create
+// reparses it (devb #90 review). json_escape covers the double-quoted escapes.
+test("set_meta_name emits a quoted/escaped YAML scalar for punctuation names", () => {
+  const base = "meta:\n  case_id: draft_mesh\n  name: Default\n";
+  // ':' and '#' are YAML-significant unquoted; quoting keeps them literal.
+  assert.match(
+    app.set_meta_name(base, "Cluster: East #1"),
+    /\n {2}name: "Cluster: East #1"\n/,
+    "a name with ':' and '#' must be emitted as one quoted scalar",
+  );
+  // Embedded quotes/backslashes are escaped inside the double-quoted scalar.
+  assert.match(
+    app.set_meta_name(base, 'He said "hi"\\done'),
+    /\n {2}name: "He said \\"hi\\"\\\\done"\n/,
+    "embedded double-quotes and backslashes must be escaped",
+  );
+  // Only the FIRST (meta) name is rewritten; empty name leaves YAML unchanged.
+  assert.equal(app.set_meta_name(base, ""), base, "empty name is a no-op");
+});
+
+// The choice-surface reference badge counts only kind:"reference" (drafts are
+// surfaced by the draft picker), so it matches the reference gallery (devb #90).
+test("new_plan_choice_html counts only reference templates on the reference card", () => {
+  // TEMPLATES has 2 references + 1 draft; the badge must read 2, not 3.
+  const html = app.new_plan_choice_html(TEMPLATES);
+  assert.match(html, /2 available/, "the reference badge counts references only");
+  assert.doesNotMatch(html, /3 available/, "the draft must not inflate the reference count");
 });
 
 // --- 4. collision-safe + fail-closed draft clone (reuses the #87 chain) ------

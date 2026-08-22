@@ -88,10 +88,17 @@ pub fn clone_yaml_identity(yaml : String, suffix : String) -> String {
 // 2-space-indented `name:` line (the meta block) and any column-0 fallback
 // `name:`. An empty `name` leaves the YAML unchanged (keep the starter's default).
 // Line-based, like clone_yaml_identity (no YAML lib in MoonBit-JS).
+//
+// The value is emitted as a YAML DOUBLE-QUOTED scalar (json_escape covers the
+// exact escapes YAML double-quoted style allows: \\ \" \n \r \t), so a name with
+// YAML-significant characters (`:`, `#`, quotes, leading spaces) stays a single
+// valid scalar and cannot break or truncate the plan when Store.Create reparses
+// it (devb #90 review).
 pub fn set_meta_name(yaml : String, name : String) -> String {
   if name == "" {
     return yaml
   }
+  let quoted = "\"" + json_escape(name) + "\""
   let lines = split_lines(yaml)
   let mut did_meta = false
   let mut did_top = false
@@ -100,10 +107,10 @@ pub fn set_meta_name(yaml : String, name : String) -> String {
   for l in lines {
     let mut rewritten = l
     if !did_meta && starts_with(l, "  name:") {
-      rewritten = "  name: " + name
+      rewritten = "  name: " + quoted
       did_meta = true
     } else if !did_top && starts_with(l, "name:") {
-      rewritten = "name: " + name
+      rewritten = "name: " + quoted
       did_top = true
     }
     if first {
@@ -519,8 +526,16 @@ pub fn new_plan_form_html(templates_json : String) -> String {
 // The wiring (app.mbt open_new_plan_form) routes #choice-reference → the reference
 // gallery and #choice-import → new_plan_form_html.
 pub fn new_plan_choice_html(templates_json : String) -> String {
+  // Count only reference topologies — the badge sits on the reference card, and
+  // the reference gallery renders kind:"reference" only (drafts are excluded).
   let count = try {
-    arr_at(@json.parse(templates_json), "templates").length()
+    let mut n = 0
+    for t in arr_at(@json.parse(templates_json), "templates") {
+      if str_at(t, "kind") == "reference" {
+        n = n + 1
+      }
+    }
+    n
   } catch {
     _ => 0
   }

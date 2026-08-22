@@ -73,6 +73,24 @@ test.describe("AID GUI #90 — guided draft-from-scratch", () => {
     await expect(page.locator(`#view-${id}`)).toHaveCount(0);
   });
 
+  test("a punctuation draft name survives the server YAML reparse (round-trips to the detail)", async ({ page }) => {
+    await page.goto("/");
+    await waitForApp(page);
+    // A name with YAML-significant characters (':' and '#') must be created and
+    // persisted intact — it must NOT break the POST body or truncate at '#'
+    // (Store.Create reparses the YAML before persisting). devb #90 review.
+    const name = "Cluster: East #1 " + Date.now();
+    const id = await createGuidedDraft(page, name); // asserts the heading == name
+    // Round-trips: it appears in the plan list too, exactly as entered.
+    await page.locator("#nav-home").click();
+    await waitForApp(page);
+    await expect(page.getByText(name, { exact: true })).toBeVisible();
+
+    // cleanup.
+    await page.locator(`#del-${id}`).click();
+    await expect(page.locator(`#view-${id}`)).toHaveCount(0);
+  });
+
   test("created draft is editor-usable: add a server class via the D26 form -> it appears; calc valid", async ({ page }) => {
     await page.goto("/");
     await waitForApp(page);

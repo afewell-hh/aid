@@ -23,7 +23,7 @@ func TestBuiltinCatalog_CoversShippedReferences(t *testing.T) {
 		t.Fatalf("BuiltinCatalog returned an empty catalog")
 	}
 	for _, name := range []string{
-		"soc_storage_scale_out_leaf",                       // mesh (xoc-64)
+		"soc_storage_scale_out_leaf",                      // mesh (xoc-64)
 		"fe-leaf", "fe-spine", "be-rail-leaf", "be-spine", // clos (xoc-256)
 	} {
 		it, ok := cat.ByName(name)

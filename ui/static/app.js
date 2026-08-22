@@ -4364,10 +4364,81 @@ function _M0FP25aidui3src21clone__yaml__identity(yaml, suffix) {
   }
   return out;
 }
+function _M0FP25aidui3src12json__escape(s) {
+  let out = "";
+  const _bind = s.length;
+  let _tmp = 0;
+  while (true) {
+    const _string_index = _tmp;
+    if (_string_index < _bind) {
+      let _decoded_next_string_index;
+      let _decoded_char;
+      _L: {
+        const _bind$2 = s.charCodeAt(_string_index);
+        if (_bind$2 >= 55296 && _bind$2 <= 56319 && (_string_index + 1 | 0) < _bind) {
+          const _bind$3 = s.charCodeAt(_string_index + 1 | 0);
+          if (_bind$3 >= 56320 && _bind$3 <= 57343) {
+            const _tmp$2 = _string_index + 2 | 0;
+            const _p = (((Math.imul(_bind$2 - 55296 | 0, 1024) | 0) + _bind$3 | 0) - 56320 | 0) + 65536 | 0;
+            _decoded_next_string_index = _tmp$2;
+            _decoded_char = _p;
+            break _L;
+          } else {
+            const _tmp$2 = _string_index + 1 | 0;
+            const _p = _bind$2;
+            _decoded_next_string_index = _tmp$2;
+            _decoded_char = _p;
+            break _L;
+          }
+        } else {
+          const _tmp$2 = _string_index + 1 | 0;
+          const _p = _bind$2;
+          _decoded_next_string_index = _tmp$2;
+          _decoded_char = _p;
+          break _L;
+        }
+      }
+      const _tmp$2 = out;
+      let _tmp$3;
+      switch (_decoded_char) {
+        case 92: {
+          _tmp$3 = "\\\\";
+          break;
+        }
+        case 34: {
+          _tmp$3 = "\\\"";
+          break;
+        }
+        case 10: {
+          _tmp$3 = "\\n";
+          break;
+        }
+        case 13: {
+          _tmp$3 = "\\r";
+          break;
+        }
+        case 9: {
+          _tmp$3 = "\\t";
+          break;
+        }
+        default: {
+          _tmp$3 = _M0IPC14char4CharPB4Show10to__string(_decoded_char);
+        }
+      }
+      out = `${_tmp$2}${_tmp$3}`;
+      _tmp = _decoded_next_string_index;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return out;
+}
 function _M0FP25aidui3src15set__meta__name(yaml, name) {
   if (name === "") {
     return yaml;
   }
+  const quoted = `\"${_M0FP25aidui3src12json__escape(name)}\"`;
   const lines = _M0FP25aidui3src12split__lines(yaml);
   let did_meta = false;
   let did_top = false;
@@ -4381,11 +4452,11 @@ function _M0FP25aidui3src15set__meta__name(yaml, name) {
       const l = lines[_];
       let rewritten = l;
       if (!did_meta && _M0FP25aidui3src12starts__with(l, "  name:")) {
-        rewritten = `  name: ${name}`;
+        rewritten = `  name: ${quoted}`;
         did_meta = true;
       } else {
         if (!did_top && _M0FP25aidui3src12starts__with(l, "name:")) {
-          rewritten = `name: ${name}`;
+          rewritten = `name: ${quoted}`;
           did_top = true;
         }
       }
@@ -4781,6 +4852,7 @@ function _M0FP25aidui3src23new__plan__choice__html(templates_json) {
   let _try_err;
   _L: {
     _L$2: {
+      let n = 0;
       const _bind = _M0FPC14json13parse_2einner(new _M0TPC16string10StringView(templates_json, 0, templates_json.length), 1024);
       let _tmp;
       if (_bind.$tag === 1) {
@@ -4791,7 +4863,23 @@ function _M0FP25aidui3src23new__plan__choice__html(templates_json) {
         _try_err = _err._0;
         break _L$2;
       }
-      count = _M0FP25aidui3src7arr__at(_tmp, "templates").length;
+      const _bind$2 = _M0FP25aidui3src7arr__at(_tmp, "templates");
+      const _bind$3 = _bind$2.length;
+      let _tmp$2 = 0;
+      while (true) {
+        const _ = _tmp$2;
+        if (_ < _bind$3) {
+          const t = _bind$2[_];
+          if (_M0FP25aidui3src7str__at(t, "kind") === "reference") {
+            n = n + 1 | 0;
+          }
+          _tmp$2 = _ + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      count = n;
       break _L;
     }
     count = 0;
@@ -5217,76 +5305,6 @@ function _M0FP25aidui3src4jval(j) {
   } else {
     return "";
   }
-}
-function _M0FP25aidui3src12json__escape(s) {
-  let out = "";
-  const _bind = s.length;
-  let _tmp = 0;
-  while (true) {
-    const _string_index = _tmp;
-    if (_string_index < _bind) {
-      let _decoded_next_string_index;
-      let _decoded_char;
-      _L: {
-        const _bind$2 = s.charCodeAt(_string_index);
-        if (_bind$2 >= 55296 && _bind$2 <= 56319 && (_string_index + 1 | 0) < _bind) {
-          const _bind$3 = s.charCodeAt(_string_index + 1 | 0);
-          if (_bind$3 >= 56320 && _bind$3 <= 57343) {
-            const _tmp$2 = _string_index + 2 | 0;
-            const _p = (((Math.imul(_bind$2 - 55296 | 0, 1024) | 0) + _bind$3 | 0) - 56320 | 0) + 65536 | 0;
-            _decoded_next_string_index = _tmp$2;
-            _decoded_char = _p;
-            break _L;
-          } else {
-            const _tmp$2 = _string_index + 1 | 0;
-            const _p = _bind$2;
-            _decoded_next_string_index = _tmp$2;
-            _decoded_char = _p;
-            break _L;
-          }
-        } else {
-          const _tmp$2 = _string_index + 1 | 0;
-          const _p = _bind$2;
-          _decoded_next_string_index = _tmp$2;
-          _decoded_char = _p;
-          break _L;
-        }
-      }
-      const _tmp$2 = out;
-      let _tmp$3;
-      switch (_decoded_char) {
-        case 92: {
-          _tmp$3 = "\\\\";
-          break;
-        }
-        case 34: {
-          _tmp$3 = "\\\"";
-          break;
-        }
-        case 10: {
-          _tmp$3 = "\\n";
-          break;
-        }
-        case 13: {
-          _tmp$3 = "\\r";
-          break;
-        }
-        case 9: {
-          _tmp$3 = "\\t";
-          break;
-        }
-        default: {
-          _tmp$3 = _M0IPC14char4CharPB4Show10to__string(_decoded_char);
-        }
-      }
-      out = `${_tmp$2}${_tmp$3}`;
-      _tmp = _decoded_next_string_index;
-      continue;
-    } else {
-      break;
-    }
-  }
-  return out;
 }
 function _M0FP25aidui3src12select__html(id, options, selected, blank, aria_label) {
   let opts = blank ? "<option value=\"\"></option>" : "";
